@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giordan Masen</title>
+    <meta name="description" content="Giordan Masen. Founder of Untitled Trading. Mathematics at Adelaide University." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Giordan Masen" />
+    <meta property="og:description" content="Founder of Untitled Trading. Mathematics at Adelaide University." />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,200&display=swap" rel="stylesheet" />
+    <script>
+      // Hold the entrance until the type has loaded (at most 1.5 s), so it never plays in a fallback face.
+      (function (d) {
+        var h = d.documentElement;
+        var go = function () { h.classList.remove("wait"); };
+        if (!d.fonts) return;
+        h.classList.add("wait");
+        setTimeout(go, 1500);
+        Promise.all([d.fonts.load("200 1em Newsreader"), d.fonts.load("400 1em 'DM Mono'")]).then(go, go);
+      })(document);
+    </script>
+  </head>
+  <body>
+    <canvas class="sea" aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+
+    <h1 class="name"><a href="#top"><span class="w">Giordan</span> <span class="w">Masen</span></a></h1>
+
+    <nav class="links" aria-label="Contact">
+      <a data-mail="giordan|untitledtrading.com" href="#email">Email</a>
+      <a href="https://www.linkedin.com/in/gmasen/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/ggiordann" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <main>
+      <section class="hero" id="top">
+        <p class="place">Australia</p>
+      </section>
+
+      <div class="work">
+        <ol class="rows" aria-label="Work">
+          <li class="row">
+            <a class="org" href="https://untitledtrading.com" target="_blank" rel="noopener">Untitled Trading<svg class="arrow" viewBox="0 0 9 9" width="9" height="9" aria-hidden="true" focusable="false"><path d="M0.5 8.5 8.5 0.5M2 0.5h6.5V7" /></svg></a>
+            <span class="role">Founder</span>
+            <span class="yr">2025–</span>
+          </li>
+          <li class="row">
+            <span class="org">LimitlessLLM</span>
+            <span class="role">Co-founder, CEO</span>
+            <span class="yr">2024–</span>
+          </li>
+          <li class="row">
+            <span class="org">Adelaide University</span>
+            <span class="role">Mathematics (Hons)</span>
+            <span class="yr">2026–</span>
+          </li>
+        </ol>
+
+        <h2 class="label" id="articles"><span>Articles</span></h2>
+        <ol class="rows articles" aria-labelledby="articles">
+          <!-- newest first, one line each:
+          <li class="row"><a class="org" href="https://…">Title</a><time class="yr">2027</time></li>
+          -->
+        </ol>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

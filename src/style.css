@@ -1,0 +1,562 @@
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --dim: rgba(255, 255, 255, 0.5);
+  --line: rgba(255, 255, 255, 0.15);
+  --pad: clamp(20px, 2.8vw, 44px);
+  /* the name in the hero, and the size it shrinks to in the corner (main.ts reads --corner) */
+  --hero: clamp(44px, min(9.6vw, 17.5vh), 192px);
+  --corner: 24px;
+  /* the company names */
+  --org: clamp(22px, min(2.4vw, 4.4vh), 38px);
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --serif: "Newsreader", "Iowan Old Style", "Times New Roman", serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Anything scrolled into view (a focused link, #articles) stops below the name in the corner, where rows fade out. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--pad) + 1.72 * var(--corner) + 24px);
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font: 400 12px/1.6 var(--mono);
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* ── the octopus: a fixed canvas behind everything ─────────────────── */
+
+.sea {
+  position: fixed;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  /* the large viewport: a phone's toolbar sliding in and out never resizes it */
+  height: 100vh;
+  height: 100lvh;
+  font-family: var(--mono);
+  animation: fade-in 1600ms ease both;
+}
+
+/* Keeps the corner text readable if something swims under it. */
+.shade {
+  position: fixed;
+  inset: 0 0 auto;
+  height: min(160px, 20vh);
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0));
+}
+
+/* ── name: the hero, bottom left; shrinks into the corner as you scroll (main.ts) ── */
+
+/* Its last baseline sits on the bottom margin (the baseline is 0.19em up from the foot of a 0.86 line of Newsreader). */
+.name {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  bottom: calc(var(--pad) - 0.19 * var(--hero));
+  font: 200 var(--hero) / 0.86 var(--serif);
+  letter-spacing: -0.03em;
+  transform-origin: 0 0;
+}
+
+.js .name {
+  position: fixed;
+}
+
+/* The box reaches up over the ascenders, so a focus ring clears the letters. */
+.name a {
+  display: block;
+  margin-top: -0.12em;
+  padding: 0.12em 0.05em 0 0;
+}
+
+/* main.ts sets --s to the name's scale, so the ring stays 1px however small the name is. */
+.name a:focus-visible {
+  outline-width: calc(1px / var(--s, 1));
+  outline-offset: calc(4px / var(--s, 1));
+}
+
+.name .w {
+  display: block;
+}
+
+/* Their baseline sits on the name's first baseline once it's in the corner
+   (0.67em down a 0.86 line of Newsreader; 1.14em down a 1.6 line of DM Mono). */
+.links {
+  position: fixed;
+  z-index: 2;
+  top: calc(var(--pad) + 0.67 * var(--corner) - 1.14em);
+  right: var(--pad);
+  display: flex;
+  gap: 20px;
+  color: var(--dim);
+}
+
+.links a:focus-visible {
+  color: var(--fg);
+}
+
+/* Hover states only where there's a pointer: on a phone a tap would leave them stuck on. */
+@media (hover: hover) {
+  .links a:hover {
+    color: var(--fg);
+  }
+}
+
+/* ── sections ─────────────────────────────────────────────────────── */
+
+main {
+  position: relative;
+  z-index: 1;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.place,
+.row,
+.label {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* On the bottom margin with the name's last baseline (the baseline is 0.46em up from the foot of a 1.6 line of DM Mono). */
+.place {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(var(--pad) - 0.46em);
+  color: var(--dim);
+}
+
+/* The last screen: the work, then the articles, at the bottom. One set of columns for both lists (each list, and
+   each row in it, is a subgrid), sized to what's in them, and the lists only as wide as they are: the hairlines
+   rule off the lists, not the page. Without subgrid, fixed columns. */
+.work {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  column-gap: calc(var(--org) * 1.5);
+  align-content: end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--pad);
+}
+
+.rows {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: calc(var(--org) * 8.2) 12em max-content;
+  grid-template-columns: subgrid;
+  column-gap: calc(var(--org) * 1.5);
+  align-items: baseline;
+  /* the name optically centred between its rules: ~0.75em of air over the caps, the same under the baseline */
+  padding: calc(var(--org) * 0.72) 0 calc(var(--org) * 0.46);
+}
+
+/* Hairlines that draw in from the left as each row arrives. */
+.row::before,
+.row:last-child::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  content: "";
+}
+
+.js .row::before,
+.js .row:last-child::after,
+.js .label::after {
+  transform: scaleX(0);
+  transition:
+    transform 1200ms var(--ease),
+    background-color 200ms ease;
+  transition-delay: calc(var(--d, 0) * 110ms), 0s;
+}
+
+.row::before {
+  top: 0;
+}
+
+.row:last-child::after {
+  bottom: 0;
+}
+
+.js .row:last-child::after,
+.js .label::after {
+  transition-delay: calc(var(--d, 0) * 110ms + 160ms), 0s;
+}
+
+/* The rules round a company that links somewhere brighten while it's focused or hovered. */
+.row:has(> a.org:focus-visible)::before,
+.row:has(> a.org:focus-visible) + .row::before,
+.row:last-child:has(> a.org:focus-visible)::after {
+  background-color: var(--dim);
+}
+
+@media (hover: hover) {
+  .row:has(> a.org:hover)::before,
+  .row:has(> a.org:hover) + .row::before,
+  .row:last-child:has(> a.org:hover)::after {
+    background-color: var(--dim);
+  }
+}
+
+.org {
+  justify-self: start;
+  font: 200 var(--org) / 1 var(--serif);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.role,
+.yr {
+  color: var(--dim);
+}
+
+/* A hairline arrow (neither font has one) whose top sits on the cap height (Newsreader's caps: 0.715em). */
+.arrow {
+  display: inline-block;
+  width: 0.26em;
+  height: 0.26em;
+  margin-left: 0.22em;
+  vertical-align: calc(0.715em - 0.26em);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+  color: var(--dim);
+  transition: transform 300ms var(--ease), color 200ms ease;
+}
+
+.arrow path {
+  vector-effect: non-scaling-stroke;
+}
+
+a.org:focus-visible .arrow {
+  color: var(--fg);
+  transform: translate(2px, -2px);
+}
+
+@media (hover: hover) {
+  a.org:hover .arrow {
+    color: var(--fg);
+    transform: translate(2px, -2px);
+  }
+}
+
+/* ── articles: a second list on the same columns ── */
+
+/* Its name: a row's height below the work, and close over its own rule, so it reads as a heading, not a row. */
+.label {
+  position: relative;
+  grid-column: 1 / -1;
+  margin-top: calc(var(--org) * 2.2);
+  padding-bottom: 0.35em;
+  font: inherit;
+  color: var(--dim);
+}
+
+.label span {
+  display: inline-block;
+}
+
+/* None yet: the list is just its top rule, where the first article's will be. */
+.label:not(:has(+ .rows > .row))::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: 0 50%;
+  content: "";
+}
+
+/* A title in every column but the last (a long one wraps), its date in the last: under the years, or beside the
+   title where the rows stack. */
+.articles .org {
+  grid-column: 1 / -2;
+  max-width: 12.5em;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.articles .yr {
+  grid-column: -2;
+}
+
+/* Rows (and the label) are hidden until they scroll in, but only when JS is there to reveal them. */
+.js .row .org,
+.js .row .role,
+.js .row .yr,
+.js .label span {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(12px);
+  transition:
+    opacity 900ms ease,
+    filter 900ms ease,
+    transform 1200ms var(--ease);
+  transition-delay: calc(var(--d, 0) * 110ms + 80ms);
+}
+
+.js .row .role {
+  transition-delay: calc(var(--d, 0) * 110ms + 220ms);
+}
+
+.js .row .yr {
+  transition-delay: calc(var(--d, 0) * 110ms + 300ms);
+}
+
+.js .row.in::before,
+.js .row.in:last-child::after,
+.js .row.in .org,
+.js .row.in .role,
+.js .row.in .yr,
+.js .label.in::after,
+.js .label.in span {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* ── entrance ─────────────────────────────────────────────────────── */
+
+.name .w,
+.links a,
+.place {
+  animation: blur-in 1100ms var(--ease) both;
+}
+
+.name .w + .w {
+  animation-delay: 110ms;
+}
+
+.links a {
+  animation-delay: 450ms;
+}
+
+.links a + a {
+  animation-delay: 520ms;
+}
+
+.links a + a + a {
+  animation-delay: 590ms;
+}
+
+.place {
+  animation-delay: 660ms;
+}
+
+.wait .name .w,
+.wait .links a,
+.wait .place {
+  animation-play-state: paused;
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(0.12em);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── small screens ────────────────────────────────────────────────── */
+
+@media (max-width: 640px), (max-height: 500px) {
+  :root {
+    --corner: 20px;
+  }
+}
+
+/* Phones, upright (a phone on its side has the width for one-line rows). The caps hold for small tablets, and keep
+   the name's focus ring on screen (it hangs 0.19em + 5px below the margin). */
+@media (max-width: 540px), (max-width: 640px) and (orientation: portrait) {
+  :root {
+    --hero: min(16.5vw, 18vh, 76px);
+    --org: min(6.8vw, 5.4vh, 30px);
+  }
+
+  body {
+    font-size: 11px;
+  }
+
+  .links {
+    gap: 14px;
+  }
+
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rows {
+    display: block;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+    padding: calc(var(--org) * 0.74) 0 calc(var(--org) * 0.58);
+  }
+
+  .org {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Small phones on their side: the rows stack the same way, in a narrow column, so the octopus keeps the right side.
+   From 541px wide, not under 310px tall: there the stack would reach the name in the corner, and the one-line rows fit. */
+@media (max-width: 540px) and (max-height: 500px) and (orientation: landscape),
+  (max-width: 720px) and (min-height: 310px) and (max-height: 500px) and (orientation: landscape) {
+  .work {
+    grid-template-columns: minmax(0, 24em);
+  }
+
+  .rows {
+    display: block;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+    padding: calc(var(--org) * 0.74) 0 calc(var(--org) * 0.58);
+  }
+
+  .org {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Too short for both lists on one screen (they'd reach the name): the articles get a screen of their own. The work
+   fades out on its way up past the name (main.ts), and is just off the top once the articles are at the bottom. */
+@media (max-height: 349px), (max-width: 720px) and (max-height: 389px) and (orientation: landscape) {
+  .label {
+    margin-top: calc(100vh - var(--pad) - 1.5em);
+  }
+}
+
+@media (max-width: 300px) {
+  :root {
+    --corner: 18px;
+  }
+}
+
+/* Fingers: bigger hit areas for the links, drawn by an invisible box so nothing moves and focus rings still hug the text. */
+@media (pointer: coarse) {
+  .links a,
+  a.org {
+    position: relative;
+  }
+
+  .links a::after,
+  a.org::after {
+    position: absolute;
+    content: "";
+  }
+
+  .links a::after {
+    inset: -12px -7px;
+  }
+
+  a.org::after {
+    inset: -10px 0;
+  }
+
+  /* Over the company link's box, so a tap on "Founder" or the year stays on them. */
+  .role,
+  .yr {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sea,
+  .name .w,
+  .links a,
+  .place {
+    animation: none;
+  }
+
+  .js .row::before,
+  .js .row:last-child::after,
+  .js .row .org,
+  .js .row .role,
+  .js .row .yr,
+  .js .label::after,
+  .js .label span {
+    filter: none;
+    transform: none;
+    transition: opacity 400ms ease;
+  }
+}
