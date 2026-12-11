@@ -1,6 +1,6 @@
 # giordan portfolio
 
-Personal site: https://giordan-portfolio.vercel.app. One page, black, an ASCII octopus drawn cell by cell on a canvas behind it.
+Personal site: https://giordan.me. One page, black, an ASCII octopus drawn cell by cell on a canvas behind it.
 Move the cursor and it watches you; click it and it inks and jets away.
 
 ```sh
